@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\File;
 use Statamic\Facades\Addon;
 use UAMSWeb\Aether\MapEmbeds\ServiceProvider;
 
@@ -32,20 +32,36 @@ it('registers its service provider with the application', function (): void {
         ->and(app()->providerIsLoaded(ServiceProvider::class))->toBeTrue();
 });
 
-it('writes its config file when the host publishes the tag', function (): void {
-    // Start from no published copy, so a copy left by an earlier run cannot pass the test
-    $published = config_path('aether-map-embeds.php');
-    File::delete($published);
+it('copies its config file to the app config directory when the host publishes the tag', function (): void {
+    // A filesystem that records each copy instead of writing it. The destination is the shared
+    // Testbench skeleton's config/, which every parallel worker lists and loads as it boots, so a
+    // real copy there, deleted afterwards, failed whichever worker was booting (#24)
+    $files = new class extends Filesystem
+    {
+        /** @var array<string, string> Each destination the command copied to, and its source. */
+        public array $copies = [];
 
-    try {
-        // Publish the tag the README names
-        expect(Artisan::call('vendor:publish', ['--tag' => 'aether-map-embeds-config']))->toBe(0);
+        #[Override]
+        public function exists($path): bool
+        {
+            // Report no published copy, so a file at the destination cannot make the command skip it
+            return $path === config_path('aether-map-embeds.php') ? false : parent::exists($path);
+        }
 
-        // Expect the package config copied byte for byte
-        expect($published)->toBeFile()
-            ->and(File::get($published))->toBe(File::get(__DIR__.'/../../config/aether-map-embeds.php'));
-    } finally {
-        // Remove the copy, so later boots read the package config alone
-        File::delete($published);
-    }
+        #[Override]
+        public function copy($path, $target): bool
+        {
+            // Record the copy and write nothing
+            $this->copies[$target] = (string) realpath($path);
+
+            return true;
+        }
+    };
+    app()->instance('files', $files);
+
+    // Publish the tag the README names
+    expect(Artisan::call('vendor:publish', ['--tag' => 'aether-map-embeds-config']))->toBe(0);
+
+    // Expect one copy, from the package config to the app's config directory
+    expect($files->copies)->toBe([config_path('aether-map-embeds.php') => realpath(__DIR__.'/../../config/aether-map-embeds.php')]);
 });
