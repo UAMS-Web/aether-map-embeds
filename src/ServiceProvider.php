@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\MapEmbeds;
 
+use Illuminate\Support\Arr;
 use Statamic\Providers\AddonServiceProvider;
 
 /**
@@ -36,6 +37,25 @@ class ServiceProvider extends AddonServiceProvider
         ],
         'publicDirectory' => 'resources/dist',
     ];
+
+    /**
+     * Merge the viewer's defaults into the `maps` configuration, and let Antlers read them.
+     *
+     * The merge is by top-level group, so a host's own `maps.viewer` group wins whole, and the
+     * `maps` groups this add-on does not carry are left as the host and other add-ons set them.
+     * The allowlist entry is added on every boot, outside the merge, so a cached configuration
+     * still exposes `config:maps:viewer` to Antlers.
+     */
+    #[\Override]
+    public function register(): void
+    {
+        // Fill in the viewer group under the maps key
+        $this->mergeConfigFrom(__DIR__.'/../config/maps.php', 'maps');
+
+        // Expose the viewer group to Antlers, keeping Statamic's defaults when the host lists none
+        $allowlist = collect(Arr::wrap(config('statamic.system.view_config_allowlist', ['@default'])));
+        config(['statamic.system.view_config_allowlist' => $allowlist->push('maps.viewer')->unique()->all()]);
+    }
 
     /**
      * Boot the add-on once Statamic has booted.

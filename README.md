@@ -2,10 +2,9 @@
 
 A Statamic add-on for the map embeds of the UAMS Statamic sites: a purpose-neutral viewer that shows a map of one point, and the editor entry points that place it on a page.
 
-It is being set up. The add-on holds no map code yet; the features below move here from the site in the tickets of this repository, and this README lists each one once it is real:
+It is being set up. So far it holds the `maps.viewer` configuration group (see [Configuration](#configuration)). The features below move here from the site in the tickets of this repository, and this README lists each one once it is real:
 
 - the `partials/map` viewer partial and the script that turns it into an interactive Leaflet map ([#8](https://github.com/UAMS-Web/aether-map-embeds/issues/8), [#9](https://github.com/UAMS-Web/aether-map-embeds/issues/9));
-- the `maps.viewer` configuration group ([#5](https://github.com/UAMS-Web/aether-map-embeds/issues/5));
 - the `static_map_url` tag ([#7](https://github.com/UAMS-Web/aether-map-embeds/issues/7));
 - the Map Page Builder block and Map Bard set ([#10](https://github.com/UAMS-Web/aether-map-embeds/issues/10)).
 
@@ -39,9 +38,23 @@ Statamic discovers the service provider through `extra.laravel.providers` in `co
 php artisan vendor:publish --tag=aether-map-embeds-config
 ```
 
+## Configuration
+
+The add-on merges a `viewer` group into the application's `maps` configuration, with the same keys, defaults and environment variables as the `config/maps.php` of `UAMS-Web/uams-statamic`. It fills in only that group: the other `maps` groups belong to `aether-fieldtypes` and the host, and a host whose own `config/maps.php` defines `viewer` keeps its group whole. The add-on also adds `maps.viewer` to `statamic.system.view_config_allowlist`, so a template reads it as `config:maps:viewer`.
+
+| Key | Environment variable | Default | What it does |
+| --- | --- | --- | --- |
+| `provider` | `MAP_VIEWER_PROVIDER` | `xyz` | The tile-layer adapter; `xyz` renders any standard {z}/{x}/{y} raster tile service. |
+| `tile_url` | `MAP_VIEWER_TILE_URL` | OpenStreetMap's tile URL | The tile URL template. Empty turns the interactive map off. A high-traffic site points it at a licensed or self-hosted provider, per the [OSM Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/). |
+| `tile_attribution` | `MAP_VIEWER_TILE_ATTRIBUTION` | OpenStreetMap's credit | The attribution HTML shown with the tiles. |
+| `tile_max_zoom` | `MAP_VIEWER_TILE_MAX_ZOOM` | `19` | The highest zoom the tile source serves. |
+| `tile_subdomains` | `MAP_VIEWER_TILE_SUBDOMAINS` | empty | The values of a `{s}` placeholder in the tile URL. |
+| `default_zoom` | `MAP_VIEWER_DEFAULT_ZOOM` | `16` | The zoom for a location whose stored coordinate has none. |
+| `static_url` | `MAP_VIEWER_STATIC_URL` | empty | The no-JavaScript static image template, with `{lat}`, `{lng}` and `{zoom}` placeholders. Empty turns the image off. |
+
 ## License
 
-None yet. The choice waits on the general decision from UAMS legal in [`UAMS-Web/uams-statamic#261`](https://github.com/UAMS-Web/uams-statamic/issues/261).
+MIT. See [`LICENSE`](LICENSE).
 
 ## Development
 
