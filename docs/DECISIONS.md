@@ -95,3 +95,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** The Google URL alone (no Android chooser, no Apple Maps); a server-side user-agent pick (wrong for a cached page); coordinates only, hiding the link otherwise; moving the clinical partial into this add-on.
 
 **Companion.** `UAMS-Web/aether-map-embeds#12`.
+
+## 2026-12-23: The viewer script and Leaflet ship as a prebuilt asset in the add-on (#6)
+
+**Decision.** The interactive viewer is built by the add-on and its output committed: a script with Leaflet bundled in, and a stylesheet with Leaflet's styles, written under `resources/dist` by `npm run build` and published to the host by the add-on. The `partials/map` partial emits the script and stylesheet tags itself, so they reach a page only when the partial renders a map; a page without a map loads neither the script nor Leaflet, and the script stays out of every site bundle. Whoever changes the viewer's sources or the Leaflet version runs `npm run build` and commits the output in the same pull request; an npm bump that moves Leaflet is rebuilt and pushed to its branch before it merges. The `Built assets` job already gates this: it runs `npm run build` on a fresh checkout and fails when `resources/dist` differs from what is committed, so the viewer build is checked as long as it is part of `npm run build` and writes under `resources/dist`. That job is this repository's own, so no follow-up for the shared chain is needed.
+
+**Why.** It works on any site with no host build change, matches how the other add-ons deliver their Control Panel assets, and keeps upkeep in one place (Josh, 2026-12-23). The viewer is a small progressive enhancement, so tying it to the partial keeps pages without a map free of it.
+
+**Rejected.** Publishing the source for the host's Vite to import: every host must wire the import, and a published copy can drift. An npm package: a second distribution channel and registry to maintain. Leaving the build to the release instead of each pull request: a pull request could then merge with a stale build that the gate would only catch later. A host that already loads its own Leaflet carries a second copy on map pages; that cost is accepted.
+
+**Companion.** `UAMS-Web/aether-map-embeds#6`; the port is `UAMS-Web/aether-map-embeds#9`.
