@@ -65,3 +65,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Linux only, which leaves both guards untested where they matter. Windows and macOS legs: no failure that only macOS shows is on record.
 
 **Companion.** `UAMS-Web/statamic-addon-template#201`.
+
+## 2026-12-23: Started from the add-on template at `1c96701` (#1)
+
+**Decision.** This repository is the home of the map embeds that move here from `UAMS-Web/uams-statamic`: the viewer partial and script, the `maps.viewer` configuration group, the `static_map_url` tag, and the Map block and Bard set. It started from `UAMS-Web/statamic-addon-template` at `1c96701`, under the namespace `UAMSWeb\Aether\MapEmbeds` and the package name `uams-web/aether-map-embeds`, with no `LICENSE` yet. The template-only assertions in `tests/Unit/ReadmeTest.php` (the rename steps, the sync and settings sections, the namespace convention, and the in-page anchor check, which asserts nothing on a README with no in-page links) are removed with the template's README; the assertions that hold for any add-on stay.
+
+**Why.** Every Aether add-on sits under `UAMSWeb\Aether\`, and the product needs no family level. The removed assertions pin text that only the template's README carries, and `UAMS-Web/aether-schema` made the same cut when it started from the template.
+
+**Rejected.** Keeping the template's README text so its assertions pass: it describes the template, not this add-on. A family level such as `UAMSWeb\Aether\Maps\Embeds`: no second maps package exists to share it.
+
+**Companion.** `UAMS-Web/aether-map-embeds#1`.
