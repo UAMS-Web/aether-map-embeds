@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use UAMSWeb\Aether\MapEmbeds\Tags\StaticMapUrl;
+
 /**
  * The `static_map_url` tag: the substituted URL, the empty result when the image is off or the
  * coordinate is not valid, and the zoom fallbacks (UAMS-Web/aether-map-embeds#7).
@@ -49,6 +51,16 @@ it('returns an empty string when the template is empty or only whitespace', func
     'whitespace' => ['   '],
     'unset' => [null],
 ]);
+
+it('returns an empty string, not the whitespace, for a whitespace-only template', function (): void {
+    // Call the tag directly, since a rendered view's trim would hide whitespace the tag returned
+    config(['maps.viewer.static_url' => "  \t "]);
+    $tag = app(StaticMapUrl::class);
+    $tag->setProperties(['parser' => null, 'content' => '', 'context' => [], 'params' => ['lat' => '34.7', 'lng' => '-92.3'], 'tag' => 'static_map_url', 'tag_method' => 'index']);
+
+    // Expect exactly an empty string
+    expect($tag->index())->toBe('');
+});
 
 it('returns an empty string for a non-numeric coordinate', function (mixed $lat, mixed $lng): void {
     // Expect no URL, so no broken image is rendered
