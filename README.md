@@ -2,10 +2,9 @@
 
 A Statamic add-on for the map embeds of the UAMS Statamic sites: a purpose-neutral viewer that shows a map of one point, and the editor entry points that place it on a page.
 
-It is being set up. So far it holds the `maps.viewer` configuration group (see [Configuration](#configuration)) and the `directions_url` tag (see [Directions links](#directions-links)). The features below move here from the site in the tickets of this repository, and this README lists each one once it is real:
+It is being set up. So far it holds the `maps.viewer` configuration group (see [Configuration](#configuration)) the `directions_url` tag (see [Directions links](#directions-links)), and the `static_map_url` tag (see [Static map image](#static-map-image)). The features below move here from the site in the tickets of this repository, and this README lists each one once it is real:
 
 - the `partials/map` viewer partial and the script that turns it into an interactive Leaflet map ([#8](https://github.com/UAMS-Web/aether-map-embeds/issues/8), [#9](https://github.com/UAMS-Web/aether-map-embeds/issues/9));
-- the `static_map_url` tag ([#7](https://github.com/UAMS-Web/aether-map-embeds/issues/7));
 - the Map Page Builder block and Map Bard set ([#10](https://github.com/UAMS-Web/aether-map-embeds/issues/10)).
 
 ## Requirements
@@ -64,6 +63,16 @@ The add-on merges a `viewer` group into the application's `maps` configuration, 
 ```
 
 The script element can appear more than once on a page: a link already rewritten is left alone. Statamic publishes the script to `public/vendor/aether-map-embeds/js/directions.js` when `statamic:install` runs, as a host's `composer install` does; `php artisan vendor:publish --tag=aether-map-embeds --force` publishes it by hand.
+
+## Static map image
+
+`{{ static_map_url :lat="coordinate:lat" :lng="coordinate:lng" :zoom="map_zoom" }}` fills the `{lat}`, `{lng}` and `{zoom}` placeholders of the `static_url` template with a coordinate, for an image a page shows when JavaScript is off. The zoom is optional and falls back to `default_zoom`, then to 16. The tag returns an empty string when `static_url` is empty, its default, or when the latitude or longitude is missing or not a number, so a template renders no image rather than a broken one.
+
+```antlers
+{{ if {static_map_url :lat="coordinate:lat" :lng="coordinate:lng"} }}
+    <noscript><img src="{{ static_map_url :lat="coordinate:lat" :lng="coordinate:lng" }}" alt="Map"></noscript>
+{{ /if }}
+```
 
 ## License
 
