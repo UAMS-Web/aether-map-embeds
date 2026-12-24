@@ -14,9 +14,8 @@ declare(strict_types=1);
 |
 |     php artisan vendor:publish --tag=aether-map-embeds-config
 |
-| Rename this file to `config/<handle>.php` when the package is renamed. Delete
-| it, and the config test in `tests/Integration/ServiceProviderTest.php`, if the
-| add-on has no settings.
+| It holds no settings yet: the viewer's settings arrive with the slice that
+| ports the viewer.
 |
 | Give every setting a comment saying what it does and which values it takes,
 | and a default that is safe to leave unset.

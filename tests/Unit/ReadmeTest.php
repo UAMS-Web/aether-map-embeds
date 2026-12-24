@@ -48,12 +48,13 @@ it('states the statamic/cms floor that composer.json requires', function (): voi
     expect(readmeText())->toContain('Statamic '.$floor.' or later');
 });
 
-it('names the license that composer.json declares, once it declares one', function (): void {
-    // Read the declared license, which the template leaves out until UAMS legal decides (uams-statamic#261)
+it('names the license that composer.json declares and links LICENSE', function (): void {
+    // Read the declared license
     $license = readmeComposerManifest()['license'] ?? null;
 
-    // Expect the README to name the license and point at the file, or no license to be declared
-    expect($license === null || str_contains(readmeText(), $license.'. See [`LICENSE`](LICENSE)'))->toBeTrue();
+    // Expect a declared license, and the README's License section to name it and point at the file
+    expect($license)->toBeString()
+        ->and(str_replace("\r\n", "\n", readmeText()))->toContain("## License\n\n".$license.'. See [`LICENSE`](LICENSE).');
 });
 
 it('requires the package by the name composer.json gives it', function (): void {
@@ -73,13 +74,14 @@ it('carries none of the delivered checks as a job of its own in ci.yml', functio
         ->and($workflow)->not->toContain('check-mutation-instrument.php');
 });
 
-it('passes mutate: false and mutate-ignore: true in the ci.yml call until the add-on has code a mutator changes', function (): void {
+it('leaves the mutation pass on in the ci.yml call, since src/ has code a mutator changes', function (): void {
     // Read the workflow, so a change to the call there fails here
     $workflow = (string) file_get_contents(dirname(__DIR__, 2).'/.github/workflows/ci.yml');
 
-    // Expect the call to turn the mutation pass off and keep the annotation audit on
-    expect($workflow)->toContain('mutate: false')
-        ->and($workflow)->toContain('mutate-ignore: true');
+    // Expect no input that turns the pass off, and the pass pointed at src/
+    expect($workflow)->not->toContain('mutate: false')
+        ->and($workflow)->not->toContain('mutate-ignore: true')
+        ->and($workflow)->toContain('mutate-paths: src');
 });
 
 it('links the files it points readers to, and they exist', function (): void {
@@ -88,5 +90,20 @@ it('links the files it points readers to, and they exist', function (): void {
         // Expect a link to the file, and the file on disk
         expect(readmeText())->toContain('('.$path.')')
             ->and(dirname(__DIR__, 2).'/'.$path)->toBeFile();
+    }
+});
+
+it('names every uams-web add-on that composer.json requires', function (): void {
+    // Read the uams-web packages the add-on requires at run time
+    $packages = array_filter(
+        array_keys(readmeComposerManifest()['require']),
+        static fn (string $package): bool => str_starts_with($package, 'uams-web/'),
+    );
+
+    // Expect the two the add-on depends on, each named in the README's requirements
+    expect($packages)->toContain('uams-web/aether-page-builder', 'uams-web/aether-fieldtypes');
+
+    foreach ($packages as $package) {
+        expect(readmeText())->toContain('[`'.$package.'`]');
     }
 });
