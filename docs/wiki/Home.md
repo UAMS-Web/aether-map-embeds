@@ -1,17 +1,17 @@
-Replace this paragraph with what the add-on does and who it is for.
+Aether Map Embeds is a Statamic add-on for the map embeds of UAMS sites: a viewer that shows a map of one stored point, the editor blocks that place one on a page, and a "get directions" link to that point. It is for site developers who install it and write templates with it.
 
-This wiki holds the documentation: a walkthrough, task guides by role, the reference, and troubleshooting. The [README](https://github.com/UAMS-Web/aether-map-embeds#readme) keeps an overview, the requirements and installation.
+Release `v0.1.0` holds two pieces. The `directions_url` tag builds a directions link from a stored coordinate, and its script opens the phone's own maps app. The `maps.viewer` configuration group carries the settings the map viewer will read. The viewer itself, the `static_map_url` tag and the Page Builder block are not in this release; each has its own issue in the [repository](https://github.com/UAMS-Web/aether-map-embeds/issues), and these pages describe a feature only once a release ships it.
 
-The pages in this folder are skeletons, one per page shape the `github-wiki` skill describes. Copy each, fill it in, rename it for its subject, and keep Home, the sidebar and the footer listing the same pages under the same labels.
+The [README](https://github.com/UAMS-Web/aether-map-embeds#readme) keeps an overview, the requirements and installation.
 
 ## Getting started
 
 - [Installation (README)](https://github.com/UAMS-Web/aether-map-embeds#installation): add the package to a Statamic install.
-- [Walkthrough](Walkthrough.md): a first use of the add-on, from nothing to a visible result.
+- [Walkthrough](Walkthrough.md): add a "Get Directions" link to a template.
 
 ## Guides
 
-- [Task guide](Task-guide.md): one task, the steps, and the reference it used.
+- [Task guide](Task-guide.md): fall back to an address link when an entry has no coordinate.
 
 ## Troubleshooting
 
@@ -19,7 +19,7 @@ The pages in this folder are skeletons, one per page shape the `github-wiki` ski
 
 ## Reference
 
-- [Reference](Reference.md): every setting, tag, command or permission of one area.
+- [Reference](Reference.md): the `directions_url` tag, its script, and the `maps.viewer` settings.
 
 ## Project
 
