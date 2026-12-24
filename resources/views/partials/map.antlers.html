@@ -1,0 +1,66 @@
+{{#
+    Map viewer: renders a stored `gps` coordinate ({ lat, lng, zoom }) as a map with a
+    marker at the coordinate, framed at the stored zoom. The add-on's viewer script turns
+    the canvas into an interactive Leaflet map.
+
+    Purpose-neutral: it renders a map of a point and nothing about why the visitor is
+    looking at it. A purpose-specific control, such as a directions link, belongs to the
+    caller, which knows what the map is for.
+
+    The tile provider, attribution, maximum zoom and default zoom come from
+    `maps.viewer` (see `config/maps.php`). Nothing renders when no tile URL is
+    configured or the coordinate is empty.
+
+    Accessibility: the figure's `aria-label` names the map whatever the script or the
+    tiles do. A sighted visitor without JavaScript gets the static image the
+    `static_map_url` tag builds from `maps.viewer.static_url`, inside `<noscript>`; it is
+    decorative (`alt=""`) because the figure already carries the accessible name. There
+    is no built-in external link.
+
+    A site overrides this partial with its own `resources/views/partials/map.antlers.html`.
+
+    Parameters:
+      coordinate  array    (required)  The augmented `gps` value, such as the `map`
+                                       field. Empty or null renders nothing.
+      label       string   (optional)  What the map is of, such as the location's
+                                       title; the figure is named "Map of {label}",
+                                       or "Map" without one.
+      height      integer  (optional)  The map's height in pixels. Default 320.
+      zoom        integer  (optional)  Overrides the coordinate's stored zoom and the
+                                       configured default.
+
+    Example:
+      {{ partial:map :coordinate="map" :label="title" height="360" }}
+#}}
+{{ if coordinate }}
+    {{ $map_zoom = zoom or coordinate:zoom or config:maps:viewer:default_zoom or 16 }}
+    {{ $map_height = height or 320 }}
+    {{ $tile_url = config:maps:viewer:tile_url }}
+    {{ $provider = config:maps:viewer:provider or 'xyz' }}
+    {{ $attribution = config:maps:viewer:tile_attribution }}
+    {{ $max_zoom = config:maps:viewer:tile_max_zoom or 19 }}
+    {{ $subdomains = config:maps:viewer:tile_subdomains }}
+    {{ if $tile_url }}
+        <figure class="map-viewer" aria-label="{{ if label }}Map of {{ label | sanitize }}{{ else }}Map{{ /if }}">
+            <div
+                class="map-viewer__canvas"
+                style="height: {{ $map_height }}px;"
+                data-map-viewer
+                data-lat="{{ coordinate:lat }}"
+                data-lng="{{ coordinate:lng }}"
+                data-zoom="{{ $map_zoom }}"
+                data-provider="{{ $provider | sanitize }}"
+                data-tile-url="{{ $tile_url | sanitize }}"
+                data-attribution="{{ $attribution | sanitize }}"
+                data-max-zoom="{{ $max_zoom }}"
+                data-subdomains="{{ $subdomains | sanitize }}"
+                data-label="{{ label | sanitize }}"
+            ></div>
+            {{# The no-JavaScript image: empty, and so absent, while `static_url` is unset #}}
+            {{ static_map_src = {static_map_url :lat="coordinate:lat" :lng="coordinate:lng" :zoom="$map_zoom"} }}
+            {{ if static_map_src }}
+                <noscript><img class="map-viewer__static" src="{{ static_map_src | sanitize }}" alt=""></noscript>
+            {{ /if }}
+        </figure>
+    {{ /if }}
+{{ /if }}

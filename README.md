@@ -2,9 +2,9 @@
 
 A Statamic add-on for the map embeds of the UAMS Statamic sites: a purpose-neutral viewer that shows a map of one point, and the editor entry points that place it on a page.
 
-It is being set up. So far it holds the `maps.viewer` configuration group (see [Configuration](#configuration)) the `directions_url` tag (see [Directions links](#directions-links)), and the `static_map_url` tag (see [Static map image](#static-map-image)). The features below move here from the site in the tickets of this repository, and this README lists each one once it is real:
+It is being set up. So far it holds the `maps.viewer` configuration group (see [Configuration](#configuration)), the `partials/map` viewer partial (see [Map viewer partial](#map-viewer-partial)), the `directions_url` tag (see [Directions links](#directions-links)), and the `static_map_url` tag (see [Static map image](#static-map-image)). The features below move here from the site in the tickets of this repository, and this README lists each one once it is real:
 
-- the `partials/map` viewer partial and the script that turns it into an interactive Leaflet map ([#8](https://github.com/UAMS-Web/aether-map-embeds/issues/8), [#9](https://github.com/UAMS-Web/aether-map-embeds/issues/9));
+- the script that turns the viewer partial into an interactive Leaflet map ([#9](https://github.com/UAMS-Web/aether-map-embeds/issues/9));
 - the Map Page Builder block and Map Bard set ([#10](https://github.com/UAMS-Web/aether-map-embeds/issues/10)).
 
 ## Requirements
@@ -50,6 +50,12 @@ The add-on merges a `viewer` group into the application's `maps` configuration, 
 | `tile_subdomains` | `MAP_VIEWER_TILE_SUBDOMAINS` | empty | The values of a `{s}` placeholder in the tile URL. |
 | `default_zoom` | `MAP_VIEWER_DEFAULT_ZOOM` | `16` | The zoom for a location whose stored coordinate has none. |
 | `static_url` | `MAP_VIEWER_STATIC_URL` | empty | The no-JavaScript static image template, with `{lat}`, `{lng}` and `{zoom}` placeholders. Empty turns the image off. |
+
+## Map viewer partial
+
+`{{ partial:map :coordinate="map" :label="title" height="360" }}` renders a `gps` coordinate as a `<figure class="map-viewer">` whose canvas carries the coordinate and the `maps.viewer` tile settings in `data-` attributes for the viewer script. It takes `coordinate` (required), `label` (the figure is named "Map of {label}", or "Map" without one), `height` in pixels (default 320) and `zoom` (default: the coordinate's own zoom, then `default_zoom`). It renders nothing when the coordinate is empty or `tile_url` is empty, and adds the `static_map_url` image inside `<noscript>` when `static_url` is set. The partial is purpose-neutral: a caller adds its own controls, such as a directions link.
+
+The add-on's views are searched after the site's own, so a site's `resources/views/partials/map.antlers.html` replaces the add-on's partial.
 
 ## Directions links
 
