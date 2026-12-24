@@ -47,7 +47,8 @@ it('builds the directions URL from lat and lng parameters', function (): void {
 });
 
 it('reads a gps value wrapped in a Value', function (): void {
-    // Call the tag directly with a Value, as a field passed through the cascade arrives
+    // Call the tag with a Value, as a field passed through the cascade arrives; Statamic's
+    // parameters unwrap it before the tag reads it
     $tag = app(DirectionsUrl::class);
     $tag->setProperties(['parser' => null, 'content' => '', 'context' => [], 'params' => ['gps' => new Value(['lat' => '34.1', 'lng' => '-92.2'])], 'tag' => 'directions_url', 'tag_method' => 'index']);
 

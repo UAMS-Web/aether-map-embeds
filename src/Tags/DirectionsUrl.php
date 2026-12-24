@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\MapEmbeds\Tags;
 
-use Statamic\Fields\Value;
 use Statamic\Tags\Tags;
 
 /**
@@ -45,11 +44,9 @@ class DirectionsUrl extends Tags
      */
     public function index(): string
     {
-        // Read the coordinate from the gps value, or from the lat and lng parameters
+        // Read the coordinate from the gps value, or from the lat and lng parameters; Statamic's
+        // parameters already unwrap a field's Value to the augmented array
         $gps = $this->params->get('gps');
-        if ($gps instanceof Value) {
-            $gps = $gps->value();
-        }
         $lat = is_array($gps) ? ($gps['lat'] ?? null) : $this->params->get('lat');
         $lng = is_array($gps) ? ($gps['lng'] ?? null) : $this->params->get('lng');
 
@@ -74,7 +71,9 @@ class DirectionsUrl extends Tags
      */
     public function script(): string
     {
-        // Version the URL by the script's content
+        // Version the URL by the script's content. The cast only narrows md5_file's false, which
+        // the shipped file never returns, so removing it changes nothing a test can see
+        // @pest-mutate-ignore: RemoveStringCast
         $version = substr((string) md5_file(self::SCRIPT_SOURCE), 0, 8);
 
         return '<script type="module" src="'.e(asset(self::SCRIPT_PATH).'?v='.$version).'"></script>';
@@ -89,8 +88,8 @@ class DirectionsUrl extends Tags
      */
     private static function degrees(mixed $value, float $limit): ?string
     {
-        // Accept a number or a numeric string only
-        if (! is_int($value) && ! is_float($value) && (! is_string($value) || ! is_numeric(trim($value)))) {
+        // Accept a number or a numeric string only; is_numeric already allows surrounding whitespace
+        if (! is_int($value) && ! is_float($value) && (! is_string($value) || ! is_numeric($value))) {
             return null;
         }
         $degrees = (float) $value;
@@ -100,6 +99,9 @@ class DirectionsUrl extends Tags
 
         // Six decimal places is about ten centimeters; number_format writes no exponent and, since
         // PHP 8, no negative zero, so only the trailing zeros need dropping
+        // The thousands separator is never written, since no coordinate reaches a thousand degrees,
+        // so a mutant that changes it changes nothing a test can see
+        // @pest-mutate-ignore: EmptyStringToNotEmpty
         return rtrim(rtrim(number_format($degrees, 6, '.', ''), '0'), '.');
     }
 }
