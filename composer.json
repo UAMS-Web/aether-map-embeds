@@ -1,5 +1,6 @@
 {
     "name": "uams-web/aether-map-embeds",
+    "license": "MIT",
     "description": "Map embeds for UAMS Statamic sites: the map viewer partial, the static map URL tag, and the Map Page Builder block and Bard set.",
     "keywords": [
         "statamic",
@@ -46,7 +47,9 @@
     },
     "require": {
         "php": "^8.4",
-        "statamic/cms": "^6.43.2"
+        "statamic/cms": "^6.43.2",
+        "uams-web/aether-fieldtypes": ">=0.8.0 <1.0",
+        "uams-web/aether-page-builder": ">=0.9.1 <1.0"
     },
     "require-dev": {
         "cweagans/composer-patches": "^2.0",
