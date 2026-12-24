@@ -2,7 +2,7 @@
 
 A Statamic add-on for the map embeds of the UAMS Statamic sites: a purpose-neutral viewer that shows a map of one point, and the editor entry points that place it on a page.
 
-It is being set up. So far it holds the `maps.viewer` configuration group (see [Configuration](#configuration)). The features below move here from the site in the tickets of this repository, and this README lists each one once it is real:
+It is being set up. So far it holds the `maps.viewer` configuration group (see [Configuration](#configuration)) and the `directions_url` tag (see [Directions links](#directions-links)). The features below move here from the site in the tickets of this repository, and this README lists each one once it is real:
 
 - the `partials/map` viewer partial and the script that turns it into an interactive Leaflet map ([#8](https://github.com/UAMS-Web/aether-map-embeds/issues/8), [#9](https://github.com/UAMS-Web/aether-map-embeds/issues/9));
 - the `static_map_url` tag ([#7](https://github.com/UAMS-Web/aether-map-embeds/issues/7));
@@ -51,6 +51,19 @@ The add-on merges a `viewer` group into the application's `maps` configuration, 
 | `tile_subdomains` | `MAP_VIEWER_TILE_SUBDOMAINS` | empty | The values of a `{s}` placeholder in the tile URL. |
 | `default_zoom` | `MAP_VIEWER_DEFAULT_ZOOM` | `16` | The zoom for a location whose stored coordinate has none. |
 | `static_url` | `MAP_VIEWER_STATIC_URL` | empty | The no-JavaScript static image template, with `{lat}`, `{lng}` and `{zoom}` placeholders. Empty turns the image off. |
+
+## Directions links
+
+`{{ directions_url :gps="map" }}` returns Google's universal directions URL to a coordinate, which works on every platform and without JavaScript. It takes the value a `gps` field augments to, or `lat` and `lng` parameters, and returns an empty string when the coordinate is missing, not a number, or out of range, so a template can fall back to an address link. `{{ directions_url:script }}` returns a module script that rewrites each link marked `data-aether-directions`: on Android to a `geo:` URI, which opens the default maps app or the system chooser, and on iOS to an Apple Maps URL. Elsewhere, and for a link whose destination is an address, the link stays as it is.
+
+```antlers
+{{ if {directions_url :gps="map"} }}
+    <a href="{{ directions_url :gps="map" }}" data-aether-directions target="_blank" rel="noopener noreferrer">Get Directions</a>
+    {{ directions_url:script }}
+{{ /if }}
+```
+
+The script element can appear more than once on a page: a link already rewritten is left alone. Statamic publishes the script to `public/vendor/aether-map-embeds/js/directions.js` when `statamic:install` runs, as a host's `composer install` does; `php artisan vendor:publish --tag=aether-map-embeds --force` publishes it by hand.
 
 ## License
 

@@ -85,3 +85,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Waiting for UAMS legal before declaring a license.
 
 **Companion.** `UAMS-Web/aether-map-embeds#20`.
+
+## 2026-12-23: Directions links are built by a tag and rewritten for the platform in the browser (#12)
+
+**Decision.** The `directions_url` tag turns a stored coordinate into Google's universal directions URL, and a small module script shipped by the add-on rewrites marked links to `geo:` on Android and to Apple Maps on iOS. A caller uses the coordinate when there is one and keeps its address link otherwise. `aether-clinical`'s directions partial adopts the tag (`UAMS-Web/aether-clinical#303`). The script is a hand-written file published through the add-on's install tag, with no build step; the Leaflet viewer of #6 is the case that needs Vite.
+
+**Why.** A server cannot know the device, and a choice made from the user agent would be cached for every visitor of a statically cached page; the universal URL works with no JavaScript, and the script adds the platform's own app where one is set. The coordinate is stored only for standalone locations, so dropping the address link would remove directions from every other location. The clinical partial reads clinical-only fields, so it stays in `aether-clinical`.
+
+**Rejected.** The Google URL alone (no Android chooser, no Apple Maps); a server-side user-agent pick (wrong for a cached page); coordinates only, hiding the link otherwise; moving the clinical partial into this add-on.
+
+**Companion.** `UAMS-Web/aether-map-embeds#12`.

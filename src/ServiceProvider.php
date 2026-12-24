@@ -6,6 +6,7 @@ namespace UAMSWeb\Aether\MapEmbeds;
 
 use Illuminate\Support\Arr;
 use Statamic\Providers\AddonServiceProvider;
+use UAMSWeb\Aether\MapEmbeds\Tags\DirectionsUrl;
 
 /**
  * Service provider for the add-on.
@@ -59,9 +60,17 @@ class ServiceProvider extends AddonServiceProvider
 
     /**
      * Boot the add-on once Statamic has booted.
+     *
+     * The directions script is published under the add-on's own tag, its slug, which Statamic
+     * publishes after `statamic:install` runs, so a host serves it from `public/` with no build
+     * step.
      */
     public function bootAddon(): void
     {
-        // Register the add-on's behavior here
+        // Publish the directions script with the add-on's other public files
+        $this->publishes(
+            [DirectionsUrl::SCRIPT_SOURCE => public_path(DirectionsUrl::SCRIPT_PATH)],
+            'aether-map-embeds',
+        );
     }
 }
