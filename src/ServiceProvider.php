@@ -19,6 +19,12 @@ use UAMSWeb\Aether\MapEmbeds\Tags\DirectionsUrl;
 class ServiceProvider extends AddonServiceProvider
 {
     /**
+     * The add-on's views, searched after the site's own, so `partial:map` finds the add-on's
+     * partial and a site's partial of the same name wins.
+     */
+    public const string VIEWS_PATH = __DIR__.'/../resources/views';
+
+    /**
      * The Vite build of the Control Panel assets. `input` and `publicDirectory`
      * must match `vite.config.js`; the built files are committed under
      * `resources/dist`.
@@ -61,12 +67,18 @@ class ServiceProvider extends AddonServiceProvider
     /**
      * Boot the add-on once Statamic has booted.
      *
-     * The directions script is published under the add-on's own tag, its slug, which Statamic
+     * The add-on's views are added as the last view location rather than only under its
+     * namespace, because Statamic's `partial` tag looks a partial up by its bare name: the
+     * site's `resources/views` comes first, so a site partial of the same name overrides the
+     * add-on's. The directions script is published under the add-on's own tag, its slug, which Statamic
      * publishes after `statamic:install` runs, so a host serves it from `public/` with no build
      * step.
      */
     public function bootAddon(): void
     {
+        // Let partial:map resolve to the add-on's partial, after every location the site has
+        $this->app->make('view')->addLocation(self::VIEWS_PATH);
+
         // Publish the directions script with the add-on's other public files
         $this->publishes(
             [DirectionsUrl::SCRIPT_SOURCE => public_path(DirectionsUrl::SCRIPT_PATH)],
