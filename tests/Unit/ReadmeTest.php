@@ -90,3 +90,18 @@ it('links the files it points readers to, and they exist', function (): void {
             ->and(dirname(__DIR__, 2).'/'.$path)->toBeFile();
     }
 });
+
+it('names every uams-web add-on that composer.json requires', function (): void {
+    // Read the uams-web packages the add-on requires at run time
+    $packages = array_filter(
+        array_keys(readmeComposerManifest()['require']),
+        static fn (string $package): bool => str_starts_with($package, 'uams-web/'),
+    );
+
+    // Expect the two the add-on depends on, each named in the README's requirements
+    expect($packages)->toContain('uams-web/aether-page-builder', 'uams-web/aether-fieldtypes');
+
+    foreach ($packages as $package) {
+        expect(readmeText())->toContain('[`'.$package.'`]');
+    }
+});

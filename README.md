@@ -13,6 +13,19 @@ It is being set up. The add-on holds no map code yet; the features below move he
 
 - PHP 8.4 or later
 - Statamic 6.43.2 or later
+- [`uams-web/aether-page-builder`](https://github.com/UAMS-Web/aether-page-builder) 0.9.1 or later (below 1.0), for the Page Builder the Map block will join
+- [`uams-web/aether-fieldtypes`](https://github.com/UAMS-Web/aether-fieldtypes) 0.8.0 or later (below 1.0), for the `gps` value a map shows
+
+Composer installs both with the add-on.
+
+## What belongs elsewhere
+
+This add-on shows a stored point on the public site. It stores no places and defines no data of its own:
+
+- **`aether-fieldtypes`** keeps the `gps` fieldtype: the Control Panel picker, its address search and the `maps.tiles` settings the picker uses. This add-on reads the value that fieldtype saves.
+- **`aether-geography`** keeps the blueprint of the `geographic_locations` collection. A geographic location is data; this add-on only draws a point an entry already holds.
+- **`aether-campus`** keeps facilities, buildings and parking, and resolves their addresses. Finding a building's location is its job; showing that location on a map is this one's.
+- **`aether-schema`** keeps structured data. This add-on emits no JSON-LD, so a map adds no coordinates to a page's schema.
 
 ## Installation
 
