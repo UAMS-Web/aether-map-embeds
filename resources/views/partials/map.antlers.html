@@ -1,7 +1,8 @@
 {{#
     Map viewer: renders a stored `gps` coordinate ({ lat, lng, zoom }) as a map with a
     marker at the coordinate, framed at the stored zoom. The add-on's viewer script turns
-    the canvas into an interactive Leaflet map.
+    the canvas into an interactive Leaflet map; the `map_viewer` tag loads it, and the
+    partial calls that tag only when it renders a map.
 
     Purpose-neutral: it renders a map of a point and nothing about why the visitor is
     looking at it. A purpose-specific control, such as a directions link, belongs to the
@@ -62,5 +63,7 @@
                 <noscript><img class="map-viewer__static" src="{{ static_map_src | sanitize }}" alt=""></noscript>
             {{ /if }}
         </figure>
+        {{# The viewer's stylesheet and script, here so a page without a map loads neither #}}
+        {{ map_viewer }}
     {{ /if }}
 {{ /if }}

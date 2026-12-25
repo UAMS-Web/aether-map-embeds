@@ -7,14 +7,16 @@
     },
     "scripts": {
         "dev": "vite",
-        "build": "vite build",
+        "build": "vite build && vite build --config vite.viewer.config.js",
         "spell": "node scripts/spell.mjs",
         "test:scripts": "vitest run"
     },
     "devDependencies": {
         "@statamic/cms": "file:vendor/statamic/cms/resources/dist-package",
         "cspell": "^10.7.0",
+        "jsdom": "^31.3.0",
         "laravel-vite-plugin": "^3.2.1",
+        "leaflet": "^1.9.4",
         "vite": "^8.4.5",
         "vitest": "^5.1.2",
         "yaml": "^2.9.1"
