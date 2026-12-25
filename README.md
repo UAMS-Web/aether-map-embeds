@@ -2,9 +2,8 @@
 
 A Statamic add-on for the map embeds of the UAMS Statamic sites: a purpose-neutral viewer that shows a map of one point, and the editor entry points that place it on a page.
 
-It is being set up. So far it holds the `maps.viewer` configuration group (see [Configuration](#configuration)), the `partials/map` viewer partial (see [Map viewer partial](#map-viewer-partial)), the `directions_url` tag (see [Directions links](#directions-links)), and the `static_map_url` tag (see [Static map image](#static-map-image)). The features below move here from the site in the tickets of this repository, and this README lists each one once it is real:
+It is being set up. So far it holds the `maps.viewer` configuration group (see [Configuration](#configuration)), the `partials/map` viewer partial and its interactive viewer (see [Map viewer partial](#map-viewer-partial)), the `directions_url` tag (see [Directions links](#directions-links)), and the `static_map_url` tag (see [Static map image](#static-map-image)). The features below move here from the site in the tickets of this repository, and this README lists each one once it is real:
 
-- the script that turns the viewer partial into an interactive Leaflet map ([#9](https://github.com/UAMS-Web/aether-map-embeds/issues/9));
 - the Map Page Builder block and Map Bard set ([#10](https://github.com/UAMS-Web/aether-map-embeds/issues/10)).
 
 ## Requirements
@@ -56,6 +55,10 @@ The add-on merges a `viewer` group into the application's `maps` configuration, 
 `{{ partial:map :coordinate="map" :label="title" height="360" }}` renders a `gps` coordinate as a `<figure class="map-viewer">` whose canvas carries the coordinate and the `maps.viewer` tile settings in `data-` attributes for the viewer script. It takes `coordinate` (required), `label` (the figure is named "Map of {label}", or "Map" without one), `height` in pixels (default 320) and `zoom` (default: the coordinate's own zoom, then `default_zoom`). It renders nothing when the coordinate is empty or `tile_url` is empty, and adds the `static_map_url` image inside `<noscript>` when `static_url` is set. The partial is purpose-neutral: a caller adds its own controls, such as a directions link.
 
 The add-on's views are searched after the site's own, so a site's `resources/views/partials/map.antlers.html` replaces the add-on's partial.
+
+When the partial renders a map it also calls `{{ map_viewer }}`, which returns the viewer's stylesheet link and module script. The script turns each canvas into an interactive Leaflet map centered on the coordinate at its zoom, with the configured tile layer and attribution, a marker titled with the label, and scroll-wheel zoom off so the page still scrolls; a `provider` other than `xyz` uses the `xyz` adapter. Leaflet is bundled into the script, so a page without a map loads neither, and a host needs no build step: Statamic publishes the built files to `public/vendor/aether-map-embeds/viewer` when `statamic:install` runs, and `php artisan vendor:publish --tag=aether-map-embeds --force` publishes them by hand. If the script does not run, the figure keeps its accessible name and the `<noscript>` image. A site partial that replaces the add-on's calls `{{ map_viewer }}` itself.
+
+The viewer's sources are in `resources/frontend/map-viewer`. `npm run build` rebuilds `resources/dist/viewer` with `vite.viewer.config.js`; commit the output with any change to the sources or to Leaflet's version, which the `Built assets` job checks.
 
 ## Directions links
 

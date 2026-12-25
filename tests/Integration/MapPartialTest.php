@@ -7,11 +7,12 @@ use Illuminate\Support\Facades\ParallelTesting;
 use Illuminate\View\FileViewFinder;
 use Statamic\View\Cascade;
 use UAMSWeb\Aether\MapEmbeds\ServiceProvider;
+use UAMSWeb\Aether\MapEmbeds\Tags\MapViewer;
 
 /**
  * The `partials/map` viewer partial served from the add-on: its markup, the empty results,
  * the zoom and height parameters, the no-JavaScript image, and a site partial's precedence
- * (UAMS-Web/aether-map-embeds#8).
+ * (UAMS-Web/aether-map-embeds#8); and the viewer's assets, loaded only with a map (#9).
  *
  * @command  vendor/bin/pest tests/Integration/MapPartialTest.php
  */
@@ -116,6 +117,20 @@ it('lets the height and zoom parameters override the defaults', function (): voi
     expect($html)->toContain('style="height: 400px;"')
         ->toContain('data-zoom="12"')
         ->not->toContain('data-zoom="16"');
+});
+
+it('loads the viewer stylesheet and script after the figure it renders', function (): void {
+    // Render a map
+    $html = renderMap('bare', medicalCenter());
+
+    // Expect the map_viewer tag's elements once, after the figure closes
+    $assets = app(MapViewer::class)->index();
+    $figureEnd = strpos($html, '</figure>');
+    if ($figureEnd === false) {
+        throw new RuntimeException('The rendered map has no closing figure tag.');
+    }
+    expect(substr_count($html, $assets))->toBe(1)
+        ->and(strpos($html, $assets))->toBeGreaterThan($figureEnd);
 });
 
 it('renders nothing for an empty or null coordinate', function (): void {
