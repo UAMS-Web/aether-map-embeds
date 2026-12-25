@@ -116,27 +116,25 @@ class ServiceProvider extends AddonServiceProvider
      *
      * The page builder releases `composer.json` allows ship neither (it dropped them in v0.10.0),
      * so both handles are this add-on's to register. The display name, instructions, icon, group
-     * and order are the ones the page builder used, so the pickers list Map where they did.
+     * and order are the ones the page builder used, so the pickers list Map where they did. An
+     * option equal to the registry's default is left out: the `interactive` group for both, the
+     * block's order of 100, and the set's display name, which the registry derives from `map`.
      *
      * @param  BlockRegistry  $registry  The registry the page builder binds.
      */
     public static function registerWithPageBuilder(BlockRegistry $registry): void
     {
-        // The Map block, in the Interactive group of the page builder replicator
+        // The Map block, in the Interactive group of the page builder replicator at the default order
         $registry->registerBlock(self::BLOCK, self::FIELDSET, [
             'display' => 'Map',
             'instructions' => 'Embed an interactive map at a coordinate.',
             'icon' => 'globe-world-wide-web',
-            'group' => 'interactive',
-            'order' => 100,
         ]);
 
-        // The Map set, in the Interactive group of the Bard field
+        // The Map set, last in the Interactive group of the Bard field
         $registry->registerSet(self::SET, self::FIELDSET, [
-            'display' => 'Map',
             'instructions' => 'Embed an interactive map at a coordinate.',
             'icon' => 'globe-world-wide-web',
-            'group' => 'interactive',
             'order' => 50,
         ]);
     }

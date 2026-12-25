@@ -112,6 +112,23 @@ it('registers the block and the set under the stored handles, with the page buil
     'set' => [BlockRegistry::SET, 'map'],
 ]);
 
+it('gives each entry the order the page builder gave it', function (string $kind, string $handle, int $order): void {
+    // Add an entry one below the order, named to sort after Map, and one above it, named to sort before Map
+    $register = $kind === BlockRegistry::BLOCK ? 'registerBlock' : 'registerSet';
+    app(BlockRegistry::class)->{$register}('probe_below', 'probe::below', ['display' => 'Zzz', 'order' => $order - 1]);
+    app(BlockRegistry::class)->{$register}('probe_above', 'probe::above', ['display' => 'Aaa', 'order' => $order + 1]);
+
+    // Expect Map between them, which holds only at exactly that order: one lower ties the first
+    // and sorts ahead of it by name, one higher ties the second and sorts behind it
+    $handles = mapGroupedHandles($kind)['interactive'];
+    $at = array_search($handle, $handles, true);
+    expect($at)->toBeInt()
+        ->and(array_slice($handles, (int) $at - 1, 3))->toBe(['probe_below', $handle, 'probe_above']);
+})->with([
+    'block' => [BlockRegistry::BLOCK, 'uamsweb_block_map', 100],
+    'set' => [BlockRegistry::SET, 'map', 50],
+]);
+
 it('names the handles the stored page content uses', function (): void {
     // Expect the constants to be the handles the page builder registered
     expect(ServiceProvider::BLOCK)->toBe('uamsweb_block_map')
