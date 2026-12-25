@@ -34,6 +34,8 @@
         "public/vendor/**",
         "build/**",
         "dist/**",
+        // The built Control Panel assets and map viewer: minified, with Leaflet bundled in
+        "resources/dist/**",
         "storage/**",
         "bootstrap/cache/**",
         "**/*.lock",
