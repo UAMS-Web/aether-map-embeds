@@ -85,6 +85,11 @@ jobs:
       # source. It never gates. `tests/Unit` boots nothing; no other directory is measured yet.
       changed-tests: true
       changed-tests-paths: tests/Unit
+      # Raises statamic/cms and its dependencies to the newest the constraint allows, in the
+      # runner only, and runs `composer stan` and `composer test`, so a newer release that breaks
+      # the add-on fails here before a host finds it (UAMS-Web/aether-map-embeds#40). The lock is
+      # unchanged. It reports as `checks / Compatibility highest statamic/cms`.
+      compatibility-highest: true
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
   decision-log:
