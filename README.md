@@ -2,15 +2,13 @@
 
 A Statamic add-on for the map embeds of the UAMS Statamic sites: a purpose-neutral viewer that shows a map of one point, and the editor entry points that place it on a page.
 
-It is being set up. So far it holds the `maps.viewer` configuration group (see [Configuration](#configuration)), the `partials/map` viewer partial and its interactive viewer (see [Map viewer partial](#map-viewer-partial)), the `directions_url` tag (see [Directions links](#directions-links)), and the `static_map_url` tag (see [Static map image](#static-map-image)). The features below move here from the site in the tickets of this repository, and this README lists each one once it is real:
-
-- the Map Page Builder block and Map Bard set ([#10](https://github.com/UAMS-Web/aether-map-embeds/issues/10)).
+It holds the `maps.viewer` configuration group (see [Configuration](#configuration)), the `partials/map` viewer partial and its interactive viewer (see [Map viewer partial](#map-viewer-partial)), the `directions_url` tag (see [Directions links](#directions-links)), the `static_map_url` tag (see [Static map image](#static-map-image)), and the Map Page Builder block and Map Bard set (see [Map block and Bard set](#map-block-and-bard-set)).
 
 ## Requirements
 
 - PHP 8.4 or later
 - Statamic 6.43.2 or later
-- [`uams-web/aether-page-builder`](https://github.com/UAMS-Web/aether-page-builder) 0.9.1 or later (below 1.0), for the Page Builder the Map block will join
+- [`uams-web/aether-page-builder`](https://github.com/UAMS-Web/aether-page-builder) 0.10.0 or later (below 1.0), for the Page Builder the Map block and Map Bard set register with
 - [`uams-web/aether-fieldtypes`](https://github.com/UAMS-Web/aether-fieldtypes) 0.8.0 or later (below 1.0), for the `gps` value a map shows
 
 Composer installs both with the add-on.
@@ -82,6 +80,12 @@ The script element can appear more than once on a page: a link already rewritten
     <noscript><img src="{{ static_map_url :lat="coordinate:lat" :lng="coordinate:lng" }}" alt="Map"></noscript>
 {{ /if }}
 ```
+
+## Map block and Bard set
+
+The add-on registers a Map block (`uamsweb_block_map`) in the Interactive group of the Page Builder replicator, and a Map set (`map`) in the Interactive group of the Bard field, through the page builder's block registry. Both import the add-on's `aether-map-embeds::uamsweb_common_map` fieldset: a `map` coordinate (`gps`), an optional `caption` that names the map, an optional `height` in pixels (at least 120) and an optional `zoom` override (1 to 19). The handles are the ones the page builder used before v0.10.0, so stored page content keeps rendering.
+
+The block's view, `page_builder/_uamsweb_block_map`, renders the viewer partial inside the page builder's block wrapper; the set's view, `sets/_map`, renders it inside a `bard-set-map` element. Both render nothing when the coordinate is empty. A site's own view of the same name wins, and `aether-page-builder.blocks.disabled` or `aether-page-builder.sets.disabled` turns either off by handle. A site that installs the page builder without this add-on has no Map block or set.
 
 ## License
 
