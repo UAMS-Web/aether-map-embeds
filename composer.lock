@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "bc1e36ac55bcffda913175798555b920",
+    "content-hash": "5a10821a18128fcd5adf6301a2f42c2f",
     "packages": [
         {
             "name": "ajthinking/archetype",
@@ -9649,16 +9649,16 @@
         },
         {
             "name": "uams-web/aether-page-builder",
-            "version": "v0.9.1",
+            "version": "v0.10.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/aether-page-builder.git",
-                "reference": "30b79c8ce4eac9ec8e37d807da981f1b938b720b"
+                "reference": "4f169c2e192d61a9bff8bc86f6638132483f1c22"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-page-builder/zipball/30b79c8ce4eac9ec8e37d807da981f1b938b720b",
-                "reference": "30b79c8ce4eac9ec8e37d807da981f1b938b720b",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-page-builder/zipball/4f169c2e192d61a9bff8bc86f6638132483f1c22",
+                "reference": "4f169c2e192d61a9bff8bc86f6638132483f1c22",
                 "shasum": ""
             },
             "require": {
@@ -9721,7 +9721,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-page-builder/issues",
                 "source": "https://github.com/UAMS-Web/aether-page-builder"
             },
-            "time": "2026-12-15T15:35:49+00:00"
+            "time": "2026-12-25T17:08:04+00:00",
+            "published-time": "2026-12-25T17:11:06+00:00"
         },
         {
             "name": "uams-web/aether-shared",
@@ -14906,5 +14907,5 @@
     "platform-overrides": {
         "php": "8.4.27"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
