@@ -1,0 +1,4 @@
+/* A disabled zoom button in Leaflet's default gray fails the contrast ratio; this gray passes. */
+.leaflet-container .leaflet-bar a.leaflet-disabled {
+    color: #8d8d8d;
+}
