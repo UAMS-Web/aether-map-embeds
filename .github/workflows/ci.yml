@@ -2,8 +2,9 @@ name: CI
 
 # This workflow calls the shared job chain in UAMS-Web/uams-ci-workflows and adds the jobs that
 # chain does not provide, plus the one job a ruleset requires, `CI`. The chain (Composer validate,
-# synced files, no-emoji, aggregate-needs, Pint, Rector, PHPStan, mutate-ignore, Pest; mutate is
-# off here) lives in that repository; its checks report as `checks / <job name> (<operating system>)`.
+# synced files, no-emoji, aggregate-needs, Pint, Rector, PHPStan, mutate-ignore, Pest, the highest
+# `statamic/cms`, and the mutation pass over `src/`) lives in that repository; its checks report as
+# `checks / <job name> (<operating system>)`.
 # The
 # `.claude/skills/code-quality/templates/ci.yml` template in UAMS-Web/uams-claude-skills is the
 # form this file adopts (UAMS-Web/uams-claude-skills#492). The jobs below the call are this
