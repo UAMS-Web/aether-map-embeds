@@ -8,14 +8,15 @@ use Illuminate\Support\Arr;
 use Statamic\Providers\AddonServiceProvider;
 use UAMSWeb\Aether\MapEmbeds\Tags\DirectionsUrl;
 use UAMSWeb\Aether\MapEmbeds\Tags\MapViewer;
+use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 
 /**
  * Service provider for the add-on.
  *
  * The host application discovers it through `extra.laravel.providers` in
- * `composer.json`. Register the add-on's tags, fieldtypes, listeners, routes and
- * the like here, using the properties `AddonServiceProvider` documents, or in
- * `bootAddon()` for anything that needs Statamic booted first.
+ * `composer.json`. Statamic finds the tags in `src/Tags` and serves
+ * `resources/fieldsets/` as `aether-map-embeds::<handle>`. `bootAddon()` serves the
+ * views and registers the Map block and the Map Bard set with the page builder.
  */
 class ServiceProvider extends AddonServiceProvider
 {
@@ -24,6 +25,22 @@ class ServiceProvider extends AddonServiceProvider
      * partial and a site's partial of the same name wins.
      */
     public const string VIEWS_PATH = __DIR__.'/../resources/views';
+
+    /**
+     * The Map block's handle in the page builder replicator, unchanged from when the page builder
+     * registered it, so stored page content keeps rendering.
+     */
+    public const string BLOCK = 'uamsweb_block_map';
+
+    /**
+     * The Map set's handle in the Bard field, unchanged from when the page builder registered it.
+     */
+    public const string SET = 'map';
+
+    /**
+     * The fieldset the block and the set both import, served from `resources/fieldsets`.
+     */
+    public const string FIELDSET = 'aether-map-embeds::uamsweb_common_map';
 
     /**
      * The Vite build of the Control Panel assets. `input` and `publicDirectory`
@@ -73,7 +90,8 @@ class ServiceProvider extends AddonServiceProvider
      * site's `resources/views` comes first, so a site partial of the same name overrides the
      * add-on's. The directions script and the built map viewer are published under the add-on's
      * own tag, its slug, which Statamic publishes after `statamic:install` runs, so a host serves
-     * them from `public/` with no build step.
+     * them from `public/` with no build step. The Map block and set are then registered with the
+     * page builder, whose own provider binds the registry.
      */
     public function bootAddon(): void
     {
@@ -88,5 +106,36 @@ class ServiceProvider extends AddonServiceProvider
             ],
             'aether-map-embeds',
         );
+
+        // Offer the Map block and the Map Bard set in the page builder
+        self::registerWithPageBuilder($this->app->make(BlockRegistry::class));
+    }
+
+    /**
+     * Register the Map block and the Map Bard set on the page builder's registry.
+     *
+     * The page builder releases `composer.json` allows ship neither (it dropped them in v0.10.0),
+     * so both handles are this add-on's to register. The display name, instructions, icon, group
+     * and order are the ones the page builder used, so the pickers list Map where they did. An
+     * option equal to the registry's default is left out: the `interactive` group for both, the
+     * block's order of 100, and the set's display name, which the registry derives from `map`.
+     *
+     * @param  BlockRegistry  $registry  The registry the page builder binds.
+     */
+    public static function registerWithPageBuilder(BlockRegistry $registry): void
+    {
+        // The Map block, in the Interactive group of the page builder replicator at the default order
+        $registry->registerBlock(self::BLOCK, self::FIELDSET, [
+            'display' => 'Map',
+            'instructions' => 'Embed an interactive map at a coordinate.',
+            'icon' => 'globe-world-wide-web',
+        ]);
+
+        // The Map set, last in the Interactive group of the Bard field
+        $registry->registerSet(self::SET, self::FIELDSET, [
+            'instructions' => 'Embed an interactive map at a coordinate.',
+            'icon' => 'globe-world-wide-web',
+            'order' => 50,
+        ]);
     }
 }

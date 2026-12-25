@@ -1,0 +1,12 @@
+{{#
+	@name Map
+	@desc Bard set: an inline map rendered through the add-on's map viewer partial.
+	      An empty set (no coordinate) renders nothing. (UAMS-Web/aether-map-embeds#10)
+	@set page.article.map
+#}}
+
+{{ if map }}
+	<div class="bard-set-map">
+		{{ partial:map :coordinate="map" :label="caption" :height="height" :zoom="zoom" }}
+	</div>
+{{ /if }}
