@@ -2,7 +2,7 @@ The Map block and the Map Bard set let an editor place a map of one point on a p
 
 ## Where editors find them
 
-The add-on registers both through the page builder's block registry, so they appear only on a site that installs this add-on with `uams-web/aether-page-builder` 0.10.0 or later.
+Since v0.3.0. The add-on registers both through the page builder's block registry, so they appear only on a site that installs this add-on with `uams-web/aether-page-builder` 0.10.0 or later.
 
 | Entry | Handle | Picker | Listed |
 | --- | --- | --- | --- |

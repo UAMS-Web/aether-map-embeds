@@ -1,6 +1,6 @@
 Aether Map Embeds is a Statamic add-on for the map embeds of UAMS sites: a viewer that shows a map of one stored point, the editor blocks that place one on a page, and a "get directions" link to that point. It is for site developers who install it and write templates with it.
 
-The pages describe the add-on as it stands on `main`, which the footer names. The `partials/map` partial renders a stored coordinate as an interactive map, with the `map_viewer` tag loading its script and the `static_map_url` tag giving a no-JavaScript image. The `directions_url` tag builds a directions link to the same point, and its script opens the phone's own maps app. The Map block and the Map Bard set let editors place a map on a page. The `maps.viewer` configuration group carries the settings they read.
+Release `v0.3.0` adds the Map block and the Map Bard set to the map viewer and the directions link. The `partials/map` partial renders a stored coordinate as an interactive map, with the `map_viewer` tag loading its script and the `static_map_url` tag giving a no-JavaScript image. The `directions_url` tag builds a directions link to the same point, and its script opens the phone's own maps app. The Map block and the Map Bard set let editors place a map on a page. The `maps.viewer` configuration group carries the settings they read.
 
 The [README](https://github.com/UAMS-Web/aether-map-embeds#readme) keeps an overview, the requirements and installation.
 
