@@ -9,7 +9,7 @@ It holds the `maps.viewer` configuration group, the `partials/map` viewer partia
 - PHP 8.4 or later
 - Statamic 6.43.2 or later
 - [`uams-web/aether-page-builder`](https://github.com/UAMS-Web/aether-page-builder) 0.10.0 or later (below 1.0), for the Page Builder the Map block and Map Bard set register with
-- [`uams-web/aether-fieldtypes`](https://github.com/UAMS-Web/aether-fieldtypes) 0.8.0 or later (below 1.0), for the `gps` value a map shows
+- [`uams-web/aether-fieldtypes`](https://github.com/UAMS-Web/aether-fieldtypes) 0.9.1 or later (below 1.0), for the `gps` value a map shows
 
 Composer installs both with the add-on.
 
