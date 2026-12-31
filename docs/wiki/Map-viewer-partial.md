@@ -14,8 +14,26 @@ Since v0.2.0.
 | `label` | text | none | Names the figure "Map of {label}" and titles the marker; without it the figure is named "Map". |
 | `height` | pixels | `320` | The canvas height. |
 | `zoom` | a number | the coordinate's own zoom, then `default_zoom`, then `16` | The zoom the map opens at. |
+| `markers` | a list, bound | none | Numbered pins to draw in place of the one marker; see [Several pins on one map](#several-pins-on-one-map). |
+| `canvas_id` | text | none | The canvas element's `id`. |
+| `canvas_class` | class names | none | More classes for the canvas. They size it, so the inline `height` is left out. |
+
+`markers`, `canvas_id` and `canvas_class` are available since v0.4.0.
 
 The partial renders nothing when the coordinate is empty, or when `tile_url` is empty (see [Configuration](Configuration.md)).
+
+## Several pins on one map
+
+Pass `markers`, a list of arrays, to draw one numbered pin for each, in order:
+
+| Key | Effect |
+| --- | --- |
+| `lat`, `lng` | The pin's position. A marker without both is left out. |
+| `label` | What the pin marks, as plain text: its accessible name and its pop-up. |
+| `url` | Optional. An `http` or `https` address the pop-up links to as "Get Directions", in a new tab. Any other address gives no link. |
+| `link_label` | Optional. The link's accessible name, such as "Get directions to the parking area". |
+
+A visitor opens a pop-up by choosing the pin with a pointer, or with the Enter key when the pin has focus. Two or more pins are all brought into view; a single one is centered at the map's zoom. `coordinate` is still required: it is the point the `<noscript>` image shows.
 
 ## What it renders
 
@@ -32,6 +50,7 @@ A `<figure class="map-viewer">` with an `aria-label`, holding a canvas `<div cla
 | `data-max-zoom` | `maps.viewer.tile_max_zoom`, or `19` when it is empty. |
 | `data-subdomains` | `maps.viewer.tile_subdomains`. |
 | `data-label` | The `label` parameter, escaped; empty without one. |
+| `data-markers` | The `markers` parameter as JSON, escaped; absent without one. |
 
 When `static_url` is set, the figure also holds `<noscript><img class="map-viewer__static" src="..." alt=""></noscript>`, the image the [`static_map_url` tag](Static-map-image.md) builds. The image is decorative because the figure already carries the accessible name.
 
@@ -62,7 +81,7 @@ followed by the `map_viewer` tag's output.
 
 Since v0.2.0. `{{ map_viewer }}` returns the viewer's stylesheet link and module script, each with a `v` value that changes with the file, so a browser fetches the new copy after an update. The partial calls it only when it renders a map, so a page without a map loads neither.
 
-The script turns each canvas into an interactive Leaflet map centered on the coordinate, with the configured tile layer and attribution, a marker titled with the label, and scroll-wheel zoom off so the page still scrolls. Leaflet is bundled into the script, so a site needs no build step. The add-on publishes the files to `public/vendor/aether-map-embeds/viewer` under the `aether-map-embeds` tag, which `statamic:install` publishes; `php artisan vendor:publish --tag=aether-map-embeds --force` publishes them by hand. If the script does not run, the figure keeps its accessible name and the `<noscript>` image.
+The script turns each canvas into an interactive Leaflet map centered on the coordinate, with the configured tile layer and attribution, a marker titled with the label (or the numbered pins of `markers`), and scroll-wheel zoom off so the page still scrolls. Leaflet is bundled into the script, so a site needs no build step. The add-on publishes the files to `public/vendor/aether-map-embeds/viewer` under the `aether-map-embeds` tag, which `statamic:install` publishes; `php artisan vendor:publish --tag=aether-map-embeds --force` publishes them by hand. If the script does not run, the figure keeps its accessible name and the `<noscript>` image.
 
 ## Replacing the partial
 

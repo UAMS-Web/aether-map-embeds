@@ -2,3 +2,14 @@
 .leaflet-container .leaflet-bar a.leaflet-disabled {
     color: #8d8d8d;
 }
+
+/* A numbered pin (UAMS-Web/aether-map-embeds#71): white on this red is a contrast of about 8 to 1. */
+.leaflet-marker-icon.map-viewer__pin {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 19 27.77'%3E%3Cpath d='M9.5 26.26l.57-.65c.29-.4 7.93-9.54 7.93-15.67A8.75 8.75 0 0 0 9.5 1 8.75 8.75 0 0 0 1 9.94c0 6 7.54 15.27 7.93 15.67z' fill='%239d2235' stroke='%23222'/%3E%3C/svg%3E") center / contain no-repeat;
+    border: 0;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 28px;
+    text-align: center;
+}

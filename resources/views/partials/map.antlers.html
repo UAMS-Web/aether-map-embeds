@@ -6,7 +6,7 @@
 
     Purpose-neutral: it renders a map of a point and nothing about why the visitor is
     looking at it. A purpose-specific control, such as a directions link, belongs to the
-    caller, which knows what the map is for.
+    caller, which knows what the map is for; `markers` is how a caller puts one in a pop-up.
 
     The tile provider, attribution, maximum zoom and default zoom come from
     `maps.viewer` (see `config/maps.php`). Nothing renders when no tile URL is
@@ -29,6 +29,15 @@
       height      integer  (optional)  The map's height in pixels. Default 320.
       zoom        integer  (optional)  Overrides the coordinate's stored zoom and the
                                        configured default.
+      markers     array    (optional)  The pins to draw in place of the one at the
+                                       coordinate, numbered in order. Each is an array
+                                       of `lat`, `lng` and `label`, and optionally `url`
+                                       and `link_label`: with an `http` or `https` URL,
+                                       the pin's pop-up links to it as "Get Directions",
+                                       and `link_label` is that link's accessible name.
+      canvas_id     string (optional)  The canvas element's `id`.
+      canvas_class  string (optional)  More classes for the canvas. They size it, so
+                                       the inline height is left out.
 
     Example:
       {{ partial:map :coordinate="map" :label="title" height="360" }}
@@ -43,9 +52,9 @@
     {{ $subdomains = config:maps:viewer:tile_subdomains }}
     {{ if $tile_url }}
         <figure class="map-viewer" aria-label="{{ if label }}Map of {{ label | sanitize }}{{ else }}Map{{ /if }}">
-            <div
-                class="map-viewer__canvas"
-                style="height: {{ $map_height }}px;"
+            <div{{ if canvas_id }} id="{{ canvas_id | sanitize }}"{{ /if }}
+                class="map-viewer__canvas{{ if canvas_class }} {{ canvas_class | sanitize }}{{ /if }}"
+                {{ unless canvas_class }}style="height: {{ $map_height }}px;"{{ /unless }}
                 data-map-viewer
                 data-lat="{{ coordinate:lat }}"
                 data-lng="{{ coordinate:lng }}"
@@ -55,7 +64,8 @@
                 data-attribution="{{ $attribution | sanitize }}"
                 data-max-zoom="{{ $max_zoom }}"
                 data-subdomains="{{ $subdomains | sanitize }}"
-                data-label="{{ label | sanitize }}"
+                data-label="{{ label | sanitize }}"{{ if markers }}
+                data-markers="{{ markers | to_json | sanitize(true) }}"{{ /if }}
             ></div>
             {{# The no-JavaScript image: empty, and so absent, while `static_url` is unset #}}
             {{ static_map_src = {static_map_url :lat="coordinate:lat" :lng="coordinate:lng" :zoom="$map_zoom"} }}

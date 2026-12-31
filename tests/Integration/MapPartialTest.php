@@ -25,13 +25,15 @@ use UAMSWeb\Aether\MapEmbeds\Tags\MapViewer;
  * @param  string  $template  The fixture's name under `tests/Fixtures/views/map`
  * @param  array<string, float|int>|null  $coordinate  The augmented `gps` value
  * @param  string|null  $label  The label the `labeled` fixture passes
+ * @param  list<array<string, float|string>>  $markers  The pins the `marked` fixture passes
  * @return string The rendered output
  */
-function renderMap(string $template, ?array $coordinate, ?string $label = null): string
+function renderMap(string $template, ?array $coordinate, ?string $label = null, array $markers = []): string
 {
     return view()->file(__DIR__.'/../Fixtures/views/map/'.$template.'.antlers.html', [
         'coordinate' => $coordinate,
         'label' => $label,
+        'markers' => $markers,
         'config' => Cascade::config(),
     ])->render();
 }
@@ -65,6 +67,30 @@ it('renders the map figure with every data attribute for a populated coordinate'
         ->toContain('data-max-zoom="19"')
         ->toContain('data-subdomains=""')
         ->toContain('data-label="UAMS Medical Center"');
+});
+
+it('prints the markers as escaped JSON, with the canvas id and classes and no height', function (): void {
+    // Render two pins, one with a label carrying quotes, an entity and markup
+    $markers = [
+        ['lat' => 34.7492719, 'lng' => -92.3198281, 'label' => 'A "quoted" &quot; <b>clinic</b>', 'url' => 'https://maps.example/a?b=1&c=2'],
+        ['lat' => 34.74, 'lng' => -92.32, 'label' => 'Parking'],
+    ];
+    $html = renderMap('marked', medicalCenter(), 'Clinic', $markers);
+
+    // Expect the attribute to decode to the same pins, whatever the label holds
+    expect(preg_match('/ data-markers="([^"]*)"/', $html, $found))->toBe(1)
+        ->and(json_decode(html_entity_decode($found[1] ?? '', ENT_QUOTES), true))->toBe($markers)
+        ->and($html)->toContain('id="map"')
+        ->toContain('class="map-viewer__canvas embed-responsive embed-responsive-16by9"')
+        ->not->toContain('style=')
+        ->not->toContain('<b>clinic');
+});
+
+it('prints no markers, id or added class on a map without them', function (): void {
+    expect(renderMap('labeled', medicalCenter(), 'Clinic'))
+        ->toContain('class="map-viewer__canvas"')
+        ->not->toContain('data-markers')
+        ->not->toContain(' id=');
 });
 
 it('names the figure "Map" when no label is given', function (): void {

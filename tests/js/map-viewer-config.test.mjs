@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseMapViewerConfig } from '../../resources/frontend/map-viewer/config.js';
+import { parseMapViewerConfig, parseMarkers } from '../../resources/frontend/map-viewer/config.js';
 
 // The map viewer's dataset parser (UAMS-Web/aether-map-embeds#9), with the cases the site's own
 // test carried before the viewer moved here.
@@ -29,6 +29,7 @@ describe('parseMapViewerConfig', () => {
             maxZoom: 19,
             subdomains: undefined,
             label: 'UAMS Medical Center',
+            markers: [],
         });
     });
 
@@ -80,5 +81,37 @@ describe('parseMapViewerConfig', () => {
 
         expect(config.attribution).toBe('');
         expect(config.label).toBe('');
+    });
+});
+
+describe('parseMarkers', () => {
+    it('reads each marker in order, with numbers or numeric strings', () => {
+        const json = JSON.stringify([
+            { lat: 34.75, lng: '-92.32', label: 'Clinic', url: 'https://maps.example/a', link_label: 'Get directions to the clinic' },
+            { lat: 0, lng: 0, label: 'Parking' },
+        ]);
+
+        expect(parseMarkers(json)).toEqual([
+            { lat: 34.75, lng: -92.32, label: 'Clinic', url: 'https://maps.example/a', linkLabel: 'Get directions to the clinic' },
+            { lat: 0, lng: 0, label: 'Parking', url: '', linkLabel: '' },
+        ]);
+    });
+
+    it('leaves out a marker without a usable coordinate and keeps the others', () => {
+        const json = JSON.stringify([{ lat: 34, label: 'No longitude' }, null, { lat: 'x', lng: 1 }, { lat: 1, lng: 2, label: 'Kept' }]);
+
+        expect(parseMarkers(json).map(({ label }) => label)).toEqual(['Kept']);
+    });
+
+    it.each(['javascript:alert(1)', 'data:text/html,x', '/relative', '', null, 7])('drops the address %s', (url) => {
+        expect(parseMarkers(JSON.stringify([{ lat: 1, lng: 2, url }]))[0].url).toBe('');
+    });
+
+    it.each([undefined, '', 'not json', 'null', '7'])('reads %s as no markers', (json) => {
+        expect(parseMarkers(json)).toEqual([]);
+    });
+
+    it('is part of the parsed configuration', () => {
+        expect(parseMapViewerConfig({ ...FULL, markers: '[{"lat":1,"lng":2}]' }).markers).toHaveLength(1);
     });
 });
