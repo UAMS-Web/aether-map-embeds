@@ -19,7 +19,56 @@
  * @property {number}            maxZoom      Deepest zoom the layer allows.
  * @property {string|undefined}  subdomains   `{s}` subdomains, or undefined.
  * @property {string}            label        Accessible name for the marker.
+ * @property {MapViewerMarker[]} markers      The numbered pins; empty for the one plain marker.
  */
+
+/**
+ * @typedef {Object} MapViewerMarker
+ * @property {number} lat        Pin latitude in decimal degrees.
+ * @property {number} lng        Pin longitude in decimal degrees.
+ * @property {string} label      What the pin marks.
+ * @property {string} url        The pop-up link's `http` or `https` address, or an empty string.
+ * @property {string} linkLabel  The pop-up link's accessible name, or an empty string.
+ */
+
+/**
+ * Return an address when it is an absolute `http` or `https` URL, otherwise an empty string.
+ *
+ * @param {unknown} value The address as given
+ * @returns {string} The address, or an empty string
+ */
+function webAddress(value) {
+    try {
+        return ['http:', 'https:'].includes(new URL(value).protocol) ? String(value) : '';
+    } catch {
+        return '';
+    }
+}
+
+/**
+ * Read the `data-markers` JSON into pins, leaving out any without a finite coordinate.
+ *
+ * @param {string|undefined} json The attribute's value
+ * @returns {MapViewerMarker[]} The pins; empty when there are none or the JSON cannot be read
+ */
+export function parseMarkers(json) {
+    let entries;
+    try {
+        entries = Object.values(JSON.parse(json || '[]') ?? {});
+    } catch {
+        return [];
+    }
+
+    return entries
+        .map((entry) => ({
+            lat: Number.parseFloat(entry?.lat),
+            lng: Number.parseFloat(entry?.lng),
+            label: String(entry?.label ?? ''),
+            url: webAddress(entry?.url),
+            linkLabel: String(entry?.link_label ?? ''),
+        }))
+        .filter(({ lat, lng }) => Number.isFinite(lat) && Number.isFinite(lng));
+}
 
 /**
  * Parse a dataset (or any plain object with the same keys) into a map viewer configuration.
@@ -56,5 +105,6 @@ export function parseMapViewerConfig(dataset) {
         maxZoom: Number.isFinite(maxZoom) ? maxZoom : 19,
         subdomains: subdomains === '' ? undefined : subdomains,
         label: dataset.label || '',
+        markers: parseMarkers(dataset.markers),
     };
 }

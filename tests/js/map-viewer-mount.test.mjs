@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createTileLayer, initMapViewers, mountMapViewer } from '../../resources/frontend/map-viewer/mount.js';
+import { addNumberedMarkers, createTileLayer, initMapViewers, mountMapViewer } from '../../resources/frontend/map-viewer/mount.js';
 
 // The map viewer's mount logic (UAMS-Web/aether-map-embeds#9), against a stand-in for Leaflet that
 // records each call, so each decision the viewer makes is checked on its own.
@@ -138,5 +138,44 @@ describe('initMapViewers', () => {
         expect(working.dataset.mapViewerReady).toBe('true');
         expect(calls.filter((call) => call[0] === 'map')).toHaveLength(1);
         error.mockRestore();
+    });
+});
+
+describe('addNumberedMarkers', () => {
+    /**
+     * A stand-in map and Leaflet namespace for the pins, recording the fit.
+     */
+    function pins(markers) {
+        const fits = [];
+        const L = {
+            divIcon: (options) => options,
+            marker: () => ({ bindPopup: () => {}, addTo: () => {}, getElement: () => undefined }),
+        };
+        const element = () => ({ append: () => {}, setAttribute: () => {} });
+
+        addNumberedMarkers(L, { fitBounds: (...args) => fits.push(args) }, { createElement: element }, markers);
+
+        return fits;
+    }
+
+    const clinic = { lat: 1, lng: 2, label: 'Clinic', url: '', linkLabel: '' };
+
+    it('brings two pins into view, and leaves the map as it opened for one', () => {
+        expect(pins([clinic, { ...clinic, lat: 3, lng: 4 }])).toEqual([[[[1, 2], [3, 4]], { padding: [100, 75] }]]);
+        expect(pins([clinic])).toEqual([]);
+    });
+});
+
+describe('mountMapViewer with one listed marker', () => {
+    it('opens the map at that marker', () => {
+        const { L, calls } = fakeLeaflet();
+        L.divIcon = (options) => options;
+        L.marker = () => ({ bindPopup: () => {}, addTo: () => {}, getElement: () => undefined });
+        const element = fakeElement({ ...DATASET, markers: '[{"lat":1,"lng":2,"label":"Parking"}]' });
+        element.ownerDocument = { createElement: () => ({ append: () => {} }) };
+
+        mountMapViewer(L, element);
+
+        expect(calls[0][2].center).toEqual([1, 2]);
     });
 });

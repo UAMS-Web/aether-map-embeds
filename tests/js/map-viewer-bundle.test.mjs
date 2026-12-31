@@ -22,6 +22,15 @@ const PAGE = `
             data-label="UAMS Medical Center"></div>
         <noscript><img class="map-viewer__static" src="https://static.example/map.png" alt=""></noscript>
     </figure>
+    <figure class="map-viewer" aria-label="Map of parking">
+        <div id="map" class="map-viewer__canvas" data-map-viewer
+            data-lat="34.7492719" data-lng="-92.3198281" data-zoom="16" data-provider="xyz"
+            data-tile-url="https://tile.example/{z}/{x}/{y}.png" data-max-zoom="18"
+            data-markers='${JSON.stringify([
+        { lat: 34.7492719, lng: -92.3198281, label: 'Clinic <img src=x onerror=alert(1)>', url: 'https://maps.example/clinic', link_label: 'Get directions to the clinic' },
+        { lat: 34.7472719, lng: -92.3218281, label: 'Parking', url: 'javascript:alert(1)' },
+    ])}'></div>
+    </figure>
     <div id="empty" data-map-viewer data-lat="" data-lng="" data-tile-url="https://tile.example/{z}/{x}/{y}.png"></div>
 `;
 
@@ -56,7 +65,7 @@ describe('the built map viewer', () => {
     });
 
     it('requests tiles from the configured tile URL at the zoom', () => {
-        const tiles = [...document.querySelectorAll('.map-viewer__canvas img.leaflet-tile')].map((tile) => tile.getAttribute('src'));
+        const tiles = [...document.querySelectorAll('.map-viewer__canvas[data-zoom="15"] img.leaflet-tile')].map((tile) => tile.getAttribute('src'));
 
         expect(tiles.length).toBeGreaterThan(0);
         expect(tiles.every((src) => src.startsWith('https://tile.example/15/'))).toBe(true);
@@ -67,6 +76,32 @@ describe('the built map viewer', () => {
 
         expect(figure.getAttribute('aria-label')).toBe('Map of UAMS Medical Center');
         expect(figure.querySelector('noscript')).not.toBeNull();
+    });
+
+    it('draws numbered, named pins in order, in place of the plain marker', () => {
+        const pins = [...document.querySelectorAll('#map .leaflet-marker-icon')];
+
+        expect(pins.map((pin) => [pin.textContent, pin.getAttribute('role'), pin.getAttribute('tabindex'), pin.getAttribute('aria-label')])).toEqual([
+            ['1', 'button', '0', '1. Clinic <img src=x onerror=alert(1)>'],
+            ['2', 'button', '0', '2. Parking'],
+        ]);
+        expect(document.querySelector('#map img.leaflet-marker-icon')).toBeNull();
+    });
+
+    it('opens a pin as text with its directions link, and links to no other kind of address', async () => {
+        const [clinic, parking] = document.querySelectorAll('#map .leaflet-marker-icon');
+
+        clinic.click();
+        const popup = document.querySelector('#map .leaflet-popup-content');
+        const link = popup.querySelector('a');
+        expect(popup.textContent).toBe('Clinic <img src=x onerror=alert(1)>Get Directions');
+        expect(popup.querySelector('img')).toBeNull();
+        expect([link.getAttribute('href'), link.target, link.getAttribute('aria-label')])
+            .toEqual(['https://maps.example/clinic', '_blank', 'Get directions to the clinic']);
+
+        parking.click();
+        const texts = [...document.querySelectorAll('#map .leaflet-popup-content')].map((element) => element.innerHTML);
+        expect(texts.at(-1)).toBe('<div>Parking</div>');
     });
 
     it('leaves a canvas with nothing to render as it was', () => {
